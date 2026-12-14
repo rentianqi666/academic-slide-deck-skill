@@ -1,0 +1,16 @@
+{
+  "case_id": "example-synthetic-001",
+  "title": "低剂量成像的噪声抑制",
+  "paper": "paper_synthetic.md",
+  "audience": "实验室组会",
+  "duration_minutes": 10,
+  "slide_count": 9,
+  "language": "zh",
+  "output_contract": {
+    "slide_deck": "可编辑演示文件（pptx 路径）",
+    "page_evidence": "页级证据映射（每页对应原文位置）",
+    "speaker_notes": "每页讲稿",
+    "export_pdf": "导出 PDF 路径",
+    "status": "运行状态"
+  }
+}
