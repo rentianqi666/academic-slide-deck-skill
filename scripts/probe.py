@@ -293,6 +293,20 @@ def main(argv=None):
                     warnings.append("contract recovered from task.md prose, not from case.json")
 
     slide_count, count_ptr = first_scalar(case, COUNT_KEYS)
+    task_hints = {}
+    task_path_for_hints = args.task or os.path.join(case_dir, "task.md")
+    if os.path.isfile(task_path_for_hints):
+        try:
+            task_text = open(task_path_for_hints, encoding="utf-8", errors="replace").read()
+        except Exception:  # noqa: BLE001
+            task_text = ""
+        # only a plain "N 页 / N slides" statement is trusted; "第 N 页" is a reference
+        match = re.search(r"(?<!第 )\b(\d{1,2})\s*(?:页幻灯片|页PPT|页|slides?|pages?)\b", task_text)
+        if match and 4 <= int(match.group(1)) <= 40:
+            task_hints["slide_count"] = int(match.group(1))
+            if not slide_count:
+                slide_count = int(match.group(1))
+                count_ptr = f"{os.path.basename(task_path_for_hints)}:slide_count"
     audience, audience_ptr = first_scalar(case, AUDIENCE_KEYS)
     duration, duration_ptr = first_scalar(case, DURATION_KEYS)
     language, lang_ptr = first_scalar(case, LANG_KEYS)
@@ -341,6 +355,7 @@ def main(argv=None):
             "language": language or "zh",
             "language_pointer": lang_ptr,
         },
+        "task_hints": task_hints,
         "output_contract": {
             "fields": contract or [],
             "source": contract_source or "none",
