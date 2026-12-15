@@ -73,6 +73,9 @@ def main(argv=None):
                          ensure_ascii=False, indent=2)[:4000])
         return 3
 
+    stages.append(stage("fonts.py", ["--out", os.path.join(args.work, "theme.json")],
+                        allow_fail=True))
+
     if args.plan:
         plan_path = args.plan
     else:
@@ -86,7 +89,8 @@ def main(argv=None):
 
     build_args = ["--plan", plan_path,
                   "--brief", os.path.join(args.work, "brief.json"),
-                  "--out", args.out]
+                  "--out", args.out,
+                  "--theme", os.path.join(args.work, "theme.json")]
     if args.template:
         build_args += ["--template", args.template]
     stages.append(stage("build.py", build_args))
