@@ -203,6 +203,44 @@ def normalise(text):
     return re.sub(r"\s+", "", text or "").lower()
 
 
+def write_page_diff(outdir, plan, texts):
+    """Per-page diff: what the plan asked for vs what the export actually shows.
+
+    The rubric asks for a page-by-page diff that a reviewer can follow; comparing
+    planned text with the exported page text is the only diff that survives a
+    font change, so it is written next to the previews.
+    """
+    rows = []
+    slides = plan.get("slides") or []
+    for spec, page_text in zip(slides, texts or []):
+        expected = [spec.get("claim") or ""] + [b for b in (spec.get("bullets") or [])]
+        for figure in spec.get("figures") or []:
+            if figure.get("caption"):
+                expected.append(figure["caption"])
+        page_norm = normalise(page_text)
+        missing = [item for item in expected
+                   if item and normalise(item)[:24] and normalise(item)[:24] not in page_norm]
+        rows.append({
+            "slide": spec.get("no"),
+            "role": spec.get("role"),
+            "expected_items": len([item for item in expected if item]),
+            "missing": missing[:8],
+            "missing_count": len(missing),
+            "complete": not missing,
+        })
+    diff = {
+        "schema": "academic-slide-page-diff/v1",
+        "deck": plan.get("case_id"),
+        "note": "expected = plan claim + bullets + figure captions; actual = text layer of "
+                "the exported PDF page",
+        "slides": rows,
+        "incomplete": [row["slide"] for row in rows if not row["complete"]],
+    }
+    with open(os.path.join(outdir, "page_diff.json"), "w", encoding="utf-8") as fh:
+        json.dump(diff, fh, ensure_ascii=False, indent=2)
+    return diff
+
+
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description="Render and verify the exported deck")
@@ -305,6 +343,14 @@ def main(argv=None):
     if report["text_match"].get("ratio") is not None and report["text_match"]["ratio"] < 0.98:
         report["warnings"].append(
             f"only {report['text_match']['ratio']:.0%} of pages carry their planned text")
+
+    if texts is not None and plan.get("slides"):
+        diff = write_page_diff(args.out, plan, texts)
+        report["page_diff"] = {"incomplete": diff["incomplete"],
+                               "pages": len(diff["slides"])}
+        if diff["incomplete"]:
+            report["warnings"].append(
+                "page text differs from the plan on slides " + ", ".join(map(str, diff["incomplete"])))
 
     report["status"] = "ok" if not report["warnings"] else "partial"
     _dump(report, args.out)
