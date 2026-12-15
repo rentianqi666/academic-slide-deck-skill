@@ -62,6 +62,7 @@ recorded and falls back to scanning `/input`; it never invents a source.
 ├── SPEAKER_NOTES.md     # the same notes as a standalone rehearsal script
 ├── build_log.json       # layout used, font sizes, bullets trimmed to fit
 ├── render_report.json   # page count, fonts, overflow, text-match ratio
+├── page_diff.json       # per page: planned text vs text found in the exported PDF
 ├── verify.json          # the self-check gate (PASS/FAIL per item)
 ├── REPORT.md            # human-readable summary
 ├── plan.json / paper.json / brief.json   # intermediate, kept for re-runs
