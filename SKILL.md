@@ -18,7 +18,7 @@ python3 /skills/weekly-skill/scripts/run_all.py \
   --out /app/output --work /app/work
 ```
 
-That single command runs probe → extract → plan → build → render → emit →
+That single command runs probe → extract → fonts → plan → build → render → emit →
 verify and prints a summary ending in `"verify": "PASS"`. Everything else in
 this file explains what it did and how to intervene.
 
@@ -179,6 +179,7 @@ fails; do not report a deck that fails this gate.
 | `scripts/run_all.py` | one-command pipeline, writes `run_summary.json` |
 | `scripts/probe.py` | tolerant case reader → `brief.json` |
 | `scripts/extract.py` | PDF/text → sections, sentences, captions, numbers → `paper.json` |
+| `scripts/fonts.py` | detect installed fonts, write the theme's latin/CJK families → `theme.json` |
 | `scripts/plan.py` | narrative plan → `plan.json` |
 | `scripts/build.py` | plan + template → `deck.pptx`, `evidence_map.json`, `build_log.json` |
 | `scripts/render.py` | export + checks → `deck.pdf`, `preview/*.png`, `render_report.json` |
