@@ -40,6 +40,7 @@ SKILL.md                     Skill 说明（平台读取）
 scripts/run_all.py           一键流水线
 scripts/probe.py             case.json → brief.json
 scripts/extract.py           论文 → paper.json（分节/句子/图注/数字索引）
+scripts/fonts.py             探测本机字体 → theme.json
 scripts/plan.py              叙事规划 → plan.json
 scripts/build.py             plan + 模板 → deck.pptx + evidence_map.json
 scripts/render.py            导出 PDF/PNG 并复核
