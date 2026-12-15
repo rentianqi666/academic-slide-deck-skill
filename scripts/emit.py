@@ -59,6 +59,7 @@ def collect_artifacts(outdir):
         ("plan.json", "narrative_plan"),
         ("paper.json", "extracted_source"),
         ("brief.json", "input_brief"),
+        ("theme.json", "theme"),
         ("REPORT.md", "human_report"),
     ]
     found = []
@@ -271,7 +272,7 @@ def main(argv=None):
     verify = load(os.path.join(args.out, "verify.json"), {})
 
     # keep the intermediate JSON next to the deliverables so a reviewer can rerun
-    for name in ("brief.json", "paper.json", "plan.json"):
+    for name in ("brief.json", "paper.json", "plan.json", "theme.json"):
         src = os.path.join(args.work, name)
         if os.path.isfile(src):
             shutil.copyfile(src, os.path.join(args.out, name))
