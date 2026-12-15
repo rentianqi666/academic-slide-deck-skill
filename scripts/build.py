@@ -247,6 +247,8 @@ def build_deck(plan, deck_path, template=None, theme=None, plan_base=None):
             title_size = 32 if len(title_text) < 16 else (28 if len(title_text) < 30 else 24)
         title_size = max(20, title_size)
         title_paras = [{"text": title_text, "size": title_size, "bold": True}]
+        if role in ("title", "closing"):
+            title_paras[0]["align"] = "ctr"     # cover pages read better centred
         title_size, title_fits = fit_text(title_box, title_paras, title_size, min_size=18)
         if not title_fits:
             title_paras[0]["text"] = title_text[:int(len(title_text) * 0.8)] + "…"
@@ -261,7 +263,7 @@ def build_deck(plan, deck_path, template=None, theme=None, plan_base=None):
                 shapes.append({"kind": "text", "ph": "subtitle",
                                "box": sub_box,
                                "paras": [{"text": subtitle, "size": 20 if not cjk else 18,
-                                          "color": "accent1"}]})
+                                          "color": "accent1", "align": "ctr"}]})
                 record["fonts"]["subtitle"] = 20
         else:
             shapes.append({"kind": "text", "ph": "title", "paras": title_paras,
