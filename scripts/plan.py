@@ -336,6 +336,13 @@ def evidence_of(items, kind="section"):
     return out
 
 
+def replenish(pool, items, k=3, **kwargs):
+    """Top a page back up to k points after the claim sentence was removed."""
+    if len(items) >= k:
+        return items
+    return items + pool.select(k=k - len(items), **kwargs)
+
+
 def figure_slide(pool, caption, is_zh, max_chars, rel=lambda p: p):
     bullets = pool.select(k=3, hint=METHOD_HINT, max_len=260)
     if not bullets:
@@ -429,10 +436,13 @@ def build_plan(paper, brief, slide_count=None, base_dir=None):
         bg += pool.select(names=["abstract"], k=4 - len(bg), max_len=300,
                           exclude_numbers=True)
     if bg:
+        bg = replenish(pool, bg, 3, max_len=300)
+        claim_text = shorten(bg[0]["text"], claim_chars)
         slides.append({
             "no": len(slides) + 1, "role": "background", "layout": ROLE_LAYOUT["background"],
-            "claim": shorten(bg[0]["text"], claim_chars),
-            "bullets": [shorten(item["text"], max_chars) for item in bg],
+            "claim": claim_text,
+            # the sentence used as the claim is not repeated as a bullet
+            "bullets": [shorten(item["text"], max_chars) for item in bg[1:]],
             "notes": build_notes(bg, is_zh, "研究问题" if is_zh else "the question"),
             "evidence": evidence_of(bg),
             "figures": [],
@@ -441,10 +451,12 @@ def build_plan(paper, brief, slide_count=None, base_dir=None):
     # 4. method (+ its architecture figure)
     method = pool.select(names=["method"], k=5, hint=METHOD_HINT, max_len=300)
     if method:
+        method = replenish(pool, method, 3, max_len=300, hint=METHOD_HINT)
+        claim_text = shorten(method[0]["text"], claim_chars)
         slides.append({
             "no": len(slides) + 1, "role": "method", "layout": ROLE_LAYOUT["method"],
-            "claim": shorten(method[0]["text"], claim_chars),
-            "bullets": [shorten(item["text"], max_chars) for item in method],
+            "claim": claim_text,
+            "bullets": [shorten(item["text"], max_chars) for item in method[1:]],
             "notes": build_notes(method, is_zh, "方法" if is_zh else "the method"),
             "evidence": evidence_of(method),
             "figures": [],
@@ -483,6 +495,7 @@ def build_plan(paper, brief, slide_count=None, base_dir=None):
                                    require_hint=True)
         if not bullets and not cap:
             break
+        bullets = replenish(pool, bullets, 2, hint=RESULT_HINT, max_len=280)
         blocks.append({"caption": cap, "bullets": bullets})
     for block in blocks:
         bullets, cap = block["bullets"], block["caption"]
@@ -501,7 +514,7 @@ def build_plan(paper, brief, slide_count=None, base_dir=None):
         slides.append({
             "no": len(slides) + 1, "role": "results", "layout": ROLE_LAYOUT["results"],
             "claim": shorten(claim_source, claim_chars),
-            "bullets": [shorten(item["text"], max_chars) for item in bullets],
+            "bullets": [shorten(item["text"], max_chars) for item in bullets[1:]],
             "notes": build_notes(bullets, is_zh, "结果" if is_zh else "the results", cap),
             "evidence": evidence,
             "figures": figures,
