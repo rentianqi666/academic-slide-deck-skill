@@ -54,6 +54,7 @@ def collect_artifacts(outdir):
         ("evidence_map.json", "page_evidence_map"),
         ("build_log.json", "build_log"),
         ("render_report.json", "render_report"),
+        ("SPEAKER_NOTES.md", "speaker_notes_markdown"),
         ("plan.json", "narrative_plan"),
         ("paper.json", "extracted_source"),
         ("brief.json", "input_brief"),
@@ -99,6 +100,9 @@ def semantic_values(plan, paper, brief, render, evidence, artifacts, status="suc
                     for s in slides],
         "speaker_notes": {str(s.get("no")): s.get("notes") for s in slides},
         "notes": {str(s.get("no")): s.get("notes") for s in slides},
+        "speaker_notes_file": next(
+            (a["path"] for a in artifacts if a["kind"] == "speaker_notes_markdown"), None),
+        "page_roles": [{"slide": s.get("no"), "role": s.get("role")} for s in slides],
         "evidence": evidence.get("slides") if evidence else None,
         "evidence_map": evidence.get("slides") if evidence else None,
         "citations": evidence.get("slides") if evidence else None,
@@ -205,6 +209,32 @@ def write_report(outdir, plan, paper, render, evidence, errors):
     return path
 
 
+def write_speaker_notes(outdir, plan):
+    """A standalone script, so the talk can be rehearsed without opening the deck."""
+    slides = plan.get("slides") or []
+    lines = ["# Speaker notes", "",
+             f"- case: `{plan.get('case_id')}`",
+             f"- pages: {len(slides)}", ""]
+    for slide in slides:
+        title = (slide.get("claim") or "").replace("\n", " ")
+        lines.append(f"## {slide.get('no')}. {title}")
+        lines.append("")
+        role = slide.get("role")
+        lines.append(f"*role: {role}*")
+        lines.append("")
+        notes = (slide.get("notes") or "").strip()
+        lines.append(notes if notes else "(no notes)")
+        pages = sorted({e.get("page") for e in (slide.get("evidence") or []) if e.get("page")})
+        if pages:
+            lines.append("")
+            lines.append("Evidence: page " + ", ".join(map(str, pages)))
+        lines.append("")
+    path = os.path.join(outdir, "SPEAKER_NOTES.md")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+    return path
+
+
 def snapshot(outdir, version="v1"):
     """Keep a small, hash-only version record so iterations stay comparable."""
     vdir = os.path.join(outdir, "versions", version)
@@ -244,6 +274,7 @@ def main(argv=None):
         if os.path.isfile(src):
             shutil.copyfile(src, os.path.join(args.out, name))
 
+    notes_path = write_speaker_notes(args.out, plan)
     artifacts = collect_artifacts(args.out)
     notes_present = all((s.get("notes") or "").strip() for s in (plan.get("slides") or []))
     status = "success"
@@ -318,6 +349,7 @@ def main(argv=None):
         "output_contract_unresolved": unresolved,
         "output_contract_source": (brief.get("output_contract") or {}).get("source"),
     }
+    result["deliverables"]["speaker_notes"] = notes_path
     result.update({name: value for name, value in resolved.items()
                    if name not in result})
     if "status" in resolved:
