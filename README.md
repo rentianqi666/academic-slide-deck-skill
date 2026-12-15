@@ -25,6 +25,7 @@ python3 scripts/run_all.py \
 | `deck.pptx` | 可编辑演示稿，内容在模板占位符内 |
 | `deck.pdf` / `preview/*.png` | 真实导出与逐页预览 |
 | `evidence_map.json` | 每页主张 ↔ 原文页码/小节/原句 |
+| `SPEAKER_NOTES.md` | 独立讲稿（按页编号，含证据页码） |
 | `result.json` | `case_id` + `output_contract` 全部字段 + 状态/不确定性/局限 |
 | `build_log.json` | 版式、字号、被裁条目 |
 | `render_report.json` | 页数、字体、溢出、逐页文字命中 |
