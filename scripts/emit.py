@@ -54,6 +54,7 @@ def collect_artifacts(outdir):
         ("evidence_map.json", "page_evidence_map"),
         ("build_log.json", "build_log"),
         ("render_report.json", "render_report"),
+        ("page_diff.json", "page_diff"),
         ("SPEAKER_NOTES.md", "speaker_notes_markdown"),
         ("plan.json", "narrative_plan"),
         ("paper.json", "extracted_source"),
@@ -266,6 +267,7 @@ def main(argv=None):
     evidence = load(os.path.join(args.out, "evidence_map.json"), {})
     render = load(os.path.join(args.out, "render_report.json"), {})
     build_log = load(os.path.join(args.out, "build_log.json"), {})
+    page_diff = load(os.path.join(args.out, "page_diff.json"), {})
     verify = load(os.path.join(args.out, "verify.json"), {})
 
     # keep the intermediate JSON next to the deliverables so a reviewer can rerun
@@ -309,6 +311,7 @@ def main(argv=None):
                        "author's judgement.")
 
     values = semantic_values(plan, paper, brief, render, evidence, artifacts, status)
+    values["page_diff"] = page_diff or None
     contract_fields = ((brief.get("output_contract") or {}).get("fields") or [])
     resolved, unresolved = map_contract(contract_fields, values)
 
@@ -340,6 +343,7 @@ def main(argv=None):
         "slide_plan": plan,
         "evidence_map": evidence.get("slides"),
         "render": render,
+        "page_diff": page_diff,
         "versions": snapshot(args.out, args.version),
         "checks": (verify or {}).get("checks"),
         "uncertainty": uncertainty,
