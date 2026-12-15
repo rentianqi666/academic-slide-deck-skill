@@ -29,6 +29,7 @@ python3 scripts/run_all.py \
 | `result.json` | `case_id` + `output_contract` 全部字段 + 状态/不确定性/局限 |
 | `build_log.json` | 版式、字号、被裁条目 |
 | `render_report.json` | 页数、字体、溢出、逐页文字命中 |
+| `page_diff.json` | 逐页 diff：规划文本 vs 导出页实际文本 |
 | `verify.json` | 自检逐项结果 |
 | `REPORT.md` | 人读摘要 |
 
